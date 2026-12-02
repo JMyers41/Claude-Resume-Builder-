@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resume Builder</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#fff; --ink:#1d2330; --muted:#667085; --line:#e3e6eb;
+  --accent:#2457c5; --accent-ink:#fff; --warn:#b54708; --warn-bg:#fff6e5;
+  --bad:#b42318; --bad-bg:#fdecea; --good:#067647; --good-bg:#e7f6ee; --chip:#eef1f6;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;gap:24px;padding:0 24px;height:54px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;font-weight:650;letter-spacing:.2px}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;padding:8px 14px;border-radius:7px;font:inherit;color:var(--muted);cursor:pointer}
+nav button.on{background:var(--chip);color:var(--ink);font-weight:600}
+main{max-width:1320px;margin:0 auto;padding:22px 24px 80px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 12px;font-weight:650}
+.card h3{font-size:13px;margin:16px 0 8px;font-weight:650;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+label{display:block;font-weight:600;margin:10px 0 4px;font-size:13px}
+.hint{color:var(--muted);font-size:12.5px;font-weight:400}
+textarea,input[type=text],input[type=password],input[type=number],select{width:100%;font:inherit;padding:8px 10px;border:1px solid #cfd4dc;border-radius:7px;background:#fff;color:var(--ink)}
+textarea{resize:vertical}
+textarea:focus,input:focus,select:focus{outline:2px solid #b9cdf5;border-color:var(--accent)}
+.mono{font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px}
+button.btn{font:inherit;font-weight:600;padding:8px 16px;border-radius:7px;border:1px solid #cfd4dc;background:#fff;color:var(--ink);cursor:pointer}
+button.btn:hover{background:#f7f8fa}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{background:#1d49a8}
+button.small{padding:4px 10px;font-size:12.5px;font-weight:500}
+button.link{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;padding:0}
+button.x{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:4px 6px;border-radius:5px}
+button.x:hover{background:var(--bad-bg);color:var(--bad)}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.row > .grow{flex:1}
+.grid2{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start}
+.sticky{position:sticky;top:70px}
+.drop{border:1.5px dashed #c3c9d3;border-radius:8px;padding:14px;text-align:center;color:var(--muted);cursor:pointer;background:#fafbfc}
+.drop.over{border-color:var(--accent);background:#eef3fd}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--chip);color:#344054;white-space:nowrap}
+.chip.must{background:#e8eefc;color:#1d49a8}
+.chip.strong{background:var(--good-bg);color:var(--good)}
+.chip.partial{background:var(--warn-bg);color:var(--warn)}
+.chip.none{background:var(--bad-bg);color:var(--bad)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+.q .why{color:var(--muted);font-size:12.5px;margin:3px 0 8px}
+.alert{border-radius:8px;padding:10px 14px;margin-bottom:12px}
+.alert.warn{background:var(--warn-bg);color:#7a2e0e}
+.alert.bad{background:var(--bad-bg);color:#7a1a12}
+.alert.good{background:var(--good-bg);color:#05603a}
+.alert ul{margin:4px 0 0;padding-left:18px}
+.line{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:start;margin-bottom:8px}
+.line textarea{min-height:40px}
+.line.flagged textarea{border-color:var(--bad);background:#fffafa}
+.line.cut textarea{opacity:.55;text-decoration:line-through}
+.src{grid-column:1 / -1;margin-top:-2px}
+.src summary{font-size:12px;color:var(--muted);cursor:pointer}
+.src div{font-size:12px;color:#475467;margin:3px 0 0 12px}
+.job{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.job b{font-size:13.5px}
+.prio{width:auto;padding:5px 6px;font-size:12px}
+iframe.pdf{width:100%;height:calc(100vh - 210px);min-height:600px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#busy{position:fixed;inset:0;background:rgba(20,25,35,.38);display:none;align-items:center;justify-content:center;z-index:50}
+#busy .box{background:#fff;padding:22px 28px;border-radius:12px;display:flex;gap:14px;align-items:center;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+.spin{width:22px;height:22px;border:3px solid #d0d7e4;border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2330;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:60;max-width:80vw}
+#toast.err{background:var(--bad)}
+.muted{color:var(--muted)}
+.steps{display:flex;gap:8px;margin-bottom:14px}
+.steps span{font-size:12.5px;color:var(--muted);padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.steps span.on{color:var(--ink);border-color:var(--accent);font-weight:600}
+.fact{display:flex;gap:8px;align-items:flex-start;border-bottom:1px solid var(--line);padding:8px 0}
+.fact .grow{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Resume Builder</h1>
+  <nav id="nav">
+    <button data-v="new" class="on">New resume</button>
+    <button data-v="profile">Profile</button>
+    <button data-v="history">History</button>
+    <button data-v="settings">Settings</button>
+  </nav>
+</header>
+<main id="main"></main>
+<div id="busy"><div class="box"><div class="spin"></div><div id="busymsg">Working…</div></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const S = {view: "new", settings: null, profile: null, jobs: [], job: null, W: null, listingFile: null};
+
+// ---------- helpers ----------
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k === "value") n.value = v;
+    else if (k === "checked") n.checked = !!v;
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c === null || c === undefined || c === false) continue;
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return n;
+}
+const $ = (s) => document.querySelector(s);
+async function api(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json", "X-Resume-Builder": "1"},
+                               body: JSON.stringify(body || {})});
+  let data = {};
+  try { data = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(data.error || `Request failed (${r.status})`);
+  return data;
+}
+function busy(msg) { $("#busymsg").textContent = msg; $("#busy").style.display = "flex"; }
+function idle() { $("#busy").style.display = "none"; }
+let toastT;
+function toast(msg, err) {
+  const t = $("#toast"); t.textContent = msg; t.className = err ? "err" : ""; t.style.display = "block";
+  clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", err ? 7000 : 3500);
+}
+async function run(msg, fn) {
+  busy(msg);
+  try { return await fn(); } catch (e) { toast(e.message, true); } finally { idle(); }
+}
+function readFile(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => res({filename: file.name, data_b64: String(fr.result).split(",")[1]});
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+function dropZone(text, onFile, accept) {
+  const input = el("input", {type: "file", accept, style: "display:none",
+    onchange: (e) => e.target.files[0] && onFile(e.target.files[0])});
+  const z = el("div", {class: "drop", onclick: () => input.click(),
+    ondragover: (e) => { e.preventDefault(); z.classList.add("over"); },
+    ondragleave: () => z.classList.remove("over"),
+    ondrop: (e) => { e.preventDefault(); z.classList.remove("over"); e.dataTransfer.files[0] && onFile(e.dataTransfer.files[0]); }},
+    text, input);
+  return z;
+}
+const clone = (o) => JSON.parse(JSON.stringify(o));
+function autosize(t) { t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
+function ta(value, oninput, rows, cls) {
+  const t = el("textarea", {rows: rows || 2, class: cls, value: value || "",
+    oninput: (e) => { oninput(e.target.value); autosize(e.target); }});
+  requestAnimationFrame(() => autosize(t));
+  return t;
+}
+
+// ---------- boot / nav ----------
+async function refresh() {
+  const st = await api("/api/state");
+  Object.assign(S, {settings: st.settings, profile: st.profile, jobs: st.jobs});
+}
+document.getElementById("nav").addEventListener("click", (e) => {
+  const v = e.target.dataset.v; if (!v) return;
+  S.view = v; draw();
+});
+function draw() {
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === S.view));
+  const m = $("#main"); m.replaceChildren();
+  if (!S.settings.has_api_key && S.view !== "settings")
+    m.append(el("div", {class: "alert warn"}, "No Claude API key yet. ",
+      el("button", {class: "link", onclick: () => { S.view = "settings"; draw(); }}, "Add it in Settings"), " to start."));
+  ({new: viewNew, profile: viewProfile, history: viewHistory, settings: viewSettings})[S.view](m);
+}
+
+// ---------- New resume ----------
+function viewNew(m) {
+  const j = S.job;
+  const stage = !j ? 1 : (j.compact ? 3 : 2);
+  m.append(el("div", {class: "steps"},
+    ["1  Job listing", "2  Analysis & questions", "3  Review & save"].map((t, i) =>
+      el("span", {class: stage === i + 1 ? "on" : ""}, t)),
+    j ? el("button", {class: "btn small", style: "margin-left:auto",
+      onclick: () => { S.job = null; S.W = null; S.listingFile = null; draw(); }}, "Start a new resume") : null));
+  if (stage === 1) return m.append(stepListing());
+  if (stage === 2) return m.append(stepQuestions(j));
+  m.append(stepReview(j));
+}
+
+function stepListing() {
+  let text = "", notes = "";
+  const fileLabel = el("div", {class: "hint", style: "margin-top:6px"}, S.listingFile ? `Attached: ${S.listingFile.filename}` : "");
+  return el("div", {class: "card"},
+    el("h2", {}, "Job listing"),
+    el("div", {class: "hint"}, "Paste the listing text (most reliable), or attach a PDF, DOCX, TXT or screenshot."),
+    el("label", {}, "Listing text"),
+    ta("", (v) => text = v, 12),
+    el("label", {}, "…or attach a file"),
+    dropZone("Drop a file here or click to choose", async (f) => {
+      S.listingFile = await readFile(f); fileLabel.textContent = `Attached: ${f.name}`; }, ".pdf,.docx,.txt,.md,.html,.png,.jpg,.jpeg,.webp"),
+    fileLabel,
+    el("label", {}, "Notes for Claude ", el("span", {class: "hint"}, "(optional: referral, what you want to emphasize, anything you know about the team)")),
+    ta("", (v) => notes = v, 2),
+    el("div", {class: "row", style: "margin-top:14px"},
+      el("button", {class: "btn primary", onclick: () => run("Reading the listing and comparing it to your profile…", async () => {
+        if (!text.trim() && !S.listingFile) throw new Error("Paste the listing or attach a file first.");
+        const r = await api("/api/job/analyze", {text, notes, file: text.trim() ? null : S.listingFile});
+        S.job = r.job; S.W = null; await refresh(); draw();
+      })}, "Analyze listing")));
+}
+
+function stepQuestions(j) {
+  const a = j.analysis;
+  const answers = Object.assign({}, j.answers || {});
+  let saveFacts = true, instructions = j.instructions || "", pages = j.max_pages || S.settings.max_pages;
+  const reqRows = (a.requirements || []).map(r => el("tr", {},
+    el("td", {}, r.requirement, r.note ? el("div", {class: "hint"}, r.note) : null),
+    el("td", {}, el("span", {class: "chip " + (r.importance === "must" ? "must" : "")}, r.importance === "must" ? "Must" : "Nice")),
+    el("td", {}, el("span", {class: "chip " + r.evidence}, r.evidence)),
+    el("td", {class: "hint"}, (r.evidence_ids || []).join(", "))));
+  const qs = (a.questions || []).map(q => el("div", {class: "q"},
+    el("div", {}, el("span", {class: "chip"}, q.type), " ", el("b", {}, q.question)),
+    el("div", {class: "why"}, q.why),
+    ta(answers[q.id] || "", (v) => answers[q.id] = v, 2)));
+  return el("div", {},
+    el("div", {class: "card"},
+      el("h2", {}, `${a.role || "Role"} — ${a.company || "Company"}`),
+      el("p", {}, a.fit_summary),
+      el("h3", {}, "Requirements vs. your profile"),
+      el("table", {}, el("tr", {}, el("th", {}, "Requirement"), el("th", {}, "Weight"), el("th", {}, "Evidence"), el("th", {}, "Sources")), reqRows)),
+    el("div", {class: "card"},
+      el("h2", {}, qs.length ? "Clarifying questions" : "No questions needed"),
+      qs.length ? el("div", {class: "hint", style: "margin-bottom:10px"},
+        "Answer what you can; leave blank to skip. Be honest — a \"no\" keeps the requirement off the resume, which is the point.") : null,
+      qs,
+      qs.length ? el("label", {style: "font-weight:500;display:flex;gap:8px;align-items:center"},
+        el("input", {type: "checkbox", checked: true, onchange: (e) => saveFacts = e.target.checked}),
+        "Save qualification answers to my profile (so I'm not asked again)") : null,
+      el("div", {class: "row", style: "margin-top:8px"},
+        el("div", {style: "width:160px"}, el("label", {}, "Page target"),
+          el("select", {onchange: (e) => pages = +e.target.value},
+            [1, 2, 3].map(n => el("option", {value: n, selected: n == pages ? true : null}, `${n} page${n > 1 ? "s" : ""}`)))),
+        a.listing_page_limit ? el("div", {class: "hint", style: "margin-top:24px"}, `Listing asks for ${a.listing_page_limit} page(s).`) : null),
+      el("label", {}, "Extra instructions ", el("span", {class: "hint"}, "(optional, e.g. \"lead with the agentic testing work\", \"drop the support role bullets to 2\")")),
+      ta(instructions, (v) => instructions = v, 2),
+      el("div", {class: "row", style: "margin-top:14px"},
+        el("button", {class: "btn primary", onclick: () => run("Claude is writing your tailored resume (usually 30–90 seconds)…", async () => {
+          const r = await api("/api/job/tailor", {job_id: j.id, answers, save_facts: saveFacts, instructions, max_pages: pages});
+          S.job = r.job; S.W = clone(r.job.compact); await refresh(); draw();
+        })}, "Build resume"))));
+}
+
+function sourcesBox(line) {
+  const src = (line && line.sources) || [];
+  if (!src.length) return el("details", {class: "src"}, el("summary", {}, "no source"));
+  return el("details", {class: "src"}, el("summary", {}, `based on ${src.map(s => s.id).join(", ")}`),
+    src.map(s => el("div", {}, el("b", {}, s.id + " "), s.text)));
+}
+function prioSelect(obj) {
+  return el("select", {class: "prio", title: "Priority: 1 essential … 5 cut first. 4–5 are auto-cut if over the page limit.",
+    onchange: (e) => obj.priority = +e.target.value},
+    [1, 2, 3, 4, 5].map(n => el("option", {value: n, selected: n === (obj.priority || 3) ? true : null}, `P${n}`)));
+}
+function lineEditor(obj, assembled, list, idx, cut) {
+  const flagged = assembled && assembled.flagged;
+  return el("div", {class: "line" + (flagged ? " flagged" : "") + (cut ? " cut" : "")},
+    ta(obj.text, (v) => obj.text = v, 2),
+    prioSelect(obj),
+    el("button", {class: "x", title: "Remove line", onclick: () => { list.splice(idx, 1); draw(); }}, "×"),
+    sourcesBox(assembled),
+    cut ? el("div", {class: "hint src"}, "Cut automatically to fit the page limit") : null);
+}
+
+function stepReview(j) {
+  const W = S.W || (S.W = clone(j.compact));
+  W.summary = W.summary || {text: "", basis: []};
+  const R = j.resume || {};
+  const dropped = new Set((j.render && j.render.dropped) || []);
+  const isCut = (o) => dropped.has(o.text);
+
+  // left column
+  const left = el("div", {});
+  const alerts = [];
+  if (j.flags && j.flags.length)
+    alerts.push(el("div", {class: "alert bad"}, el("b", {}, "Lines without a valid source — check these before using:"),
+      el("ul", {}, j.flags.map(f => el("li", {}, `${f.where}: `, el("i", {}, f.text), ` (${f.problem})`)))));
+  if ((W.warnings || []).length)
+    alerts.push(el("div", {class: "alert warn"}, el("b", {}, "Claude's warnings"),
+      el("ul", {}, W.warnings.map(w => el("li", {}, w)))));
+  if (j.render && !j.render.fits)
+    alerts.push(el("div", {class: "alert warn"}, `Runs ${j.render.pages} pages, over your ${j.max_pages}-page target. Remove lines, lower priorities to P4/P5, or ask Claude to tighten it.`));
+  if (j.facts_added) alerts.push(el("div", {class: "alert good"}, `Saved ${j.facts_added} new fact(s) to your profile.`));
+  left.append(...alerts);
+
+  if ((W.change_log || []).length)
+    left.append(el("div", {class: "card"}, el("details", {},
+      el("summary", {style: "cursor:pointer;font-weight:650"}, `What Claude changed (${W.change_log.length})`),
+      el("ul", {}, W.change_log.map(c => el("li", {}, c))))));
+
+  // editor
+  const ed = el("div", {class: "card"}, el("h2", {}, "Content"),
+    el("div", {class: "hint"}, "Edit any line, change priorities, or remove lines, then click Apply edits. Expand \"based on\" to see the profile lines each one came from."));
+  ed.append(el("h3", {}, "Summary"), ta(W.summary.text, (v) => W.summary.text = v, 3), sourcesBox(R.summary_meta));
+
+  ed.append(el("h3", {}, "Experience"));
+  (W.experience || []).forEach((cj) => {
+    const rj = (R.experience || []).find(e => e.job_id === cj.job_id) || {bullets: []};
+    ed.append(el("div", {class: "job"},
+      el("div", {class: "row"}, el("b", {class: "grow"}, `${rj.title || cj.job_id} — ${rj.company || ""}`),
+        el("span", {class: "hint"}, [rj.start, rj.end].filter(Boolean).join(" – "))),
+      cj.bullets.map((b, i) => lineEditor(b, rj.bullets[i], cj.bullets, i, isCut(b))),
+      el("button", {class: "link", onclick: () => { cj.bullets.push({text: "", basis: ["USER"], priority: 3}); draw(); }}, "+ Add bullet")));
+  });
+
+  ed.append(el("h3", {}, "Skills"));
+  (W.skills || []).forEach((c, ci) => {
+    const rc = (R.skills || [])[ci] || {items: []};
+    ed.append(el("div", {class: "job"},
+      el("div", {class: "row"}, el("input", {type: "text", class: "grow", value: c.category, oninput: (e) => c.category = e.target.value}),
+        el("button", {class: "x", title: "Remove category", onclick: () => { W.skills.splice(ci, 1); draw(); }}, "×")),
+      c.items.map((it, i) => el("div", {},
+        el("input", {type: "text", placeholder: "Bold label (optional)", value: it.label || "", style: "margin:6px 0 4px;width:50%",
+          oninput: (e) => it.label = e.target.value}),
+        lineEditor(it, rc.items[i], c.items, i, isCut(it))))));
+  });
+
+  if ((W.projects || {}).items && W.projects.items.length) {
+    ed.append(el("h3", {}, "Projects"));
+    const rp = (R.projects || {}).items || [];
+    W.projects.items.forEach((it, i) => ed.append(el("div", {},
+      el("input", {type: "text", value: it.name, style: "margin:6px 0 4px;width:50%", oninput: (e) => it.name = e.target.value}),
+      lineEditor(it, rp[i], W.projects.items, i, isCut(it)))));
+  }
+  (W.extra_sections || []).forEach((sec, si) => {
+    const rs = (R.extra_sections || [])[si] || {items: []};
+    ed.append(el("h3", {}, sec.title), sec.items.map((it, i) => lineEditor(it, rs.items[i], sec.items, i, isCut(it))));
+  });
+
+  ed.append(el("div", {class: "row", style: "margin-top:16px"},
+    el("button", {class: "btn primary", onclick: () => run("Re-rendering…", async () => {
+      const r = await api("/api/job/update", {job_id: j.id, compact: W});
+      S.job = r.job; S.W = clone(r.job.compact); draw();
+    })}, "Apply edits"),
+    el("button", {class: "btn", onclick: () => { S.W = clone(j.compact); draw(); }}, "Discard edits"),
+    j.can_undo ? el("button", {class: "btn", onclick: () => run("Restoring previous version…", async () => {
+      const r = await api("/api/job/undo", {job_id: j.id}); S.job = r.job; S.W = clone(r.job.compact); draw();
+    })}, "Undo last change") : null));
+  left.append(ed);
+
+  let fb = "";
+  left.append(el("div", {class: "card"}, el("h2", {}, "Ask Claude for changes"),
+    ta("", (v) => fb = v, 3),
+    el("div", {class: "hint", style: "margin:4px 0 10px"}, "e.g. \"Make the summary more technical\", \"Cut to one page\", \"Mention Python earlier\". Unapplied manual edits are discarded."),
+    el("button", {class: "btn primary", onclick: () => run("Claude is revising…", async () => {
+      const pages = /one[- ]page|1[- ]page/i.test(fb) ? 1 : null;
+      const r = await api("/api/job/revise", {job_id: j.id, feedback: fb, max_pages: pages});
+      S.job = r.job; S.W = clone(r.job.compact); draw();
+    })}, "Revise")));
+
+  // right column
+  let filename = j.filename || "Resume.pdf";
+  const rend = j.render || {};
+  const right = el("div", {class: "sticky"},
+    el("div", {class: "card"},
+      el("div", {class: "row"},
+        el("span", {class: "grow"}, el("b", {}, `${rend.pages || "?"} page(s)`),
+          el("span", {class: "hint"}, ` · target ${j.max_pages} · ${rend.font_size || ""}pt`),
+          rend.dropped && rend.dropped.length ? el("span", {class: "hint"}, ` · ${rend.dropped.length} line(s) auto-cut`) : null),
+        el("select", {class: "prio", title: "Page target", onchange: (e) => run("Re-fitting…", async () => {
+            const r = await api("/api/job/update", {job_id: j.id, compact: W, max_pages: +e.target.value});
+            S.job = r.job; S.W = clone(r.job.compact); draw(); })},
+          [1, 2, 3].map(n => el("option", {value: n, selected: n === j.max_pages ? true : null}, `${n}p target`)))),
+      el("div", {class: "row", style: "margin-top:10px"},
+        el("input", {type: "text", class: "grow", value: filename, oninput: (e) => filename = e.target.value}),
+        el("button", {class: "btn primary", onclick: () => run("Saving…", async () => {
+          if (j.flags && j.flags.length && !confirm(`${j.flags.length} line(s) have no valid source and are in this PDF. Save anyway?`)) return;
+          const r = await api("/api/job/save", {job_id: j.id, filename});
+          S.job = r.job; await refresh(); draw(); toast(`Saved to ${r.path}`);
+        })}, "Save PDF")),
+      el("div", {class: "hint", style: "margin-top:6px"}, "Folder: ", S.settings.output_folder, " · ",
+        el("button", {class: "link", onclick: () => run("Opening…", () => api("/api/open-folder", {}))}, "open")),
+      j.saved_path ? el("div", {class: "alert good", style: "margin:10px 0 0"}, "Saved: ", j.saved_path) : null),
+    el("iframe", {class: "pdf", src: `/api/preview?id=${j.id}&v=${j.version}#view=FitH`}));
+
+  return el("div", {class: "grid2"}, left, right);
+}
+
+// ---------- Profile ----------
+function viewProfile(m) {
+  const p = S.profile;
+  let json = p ? JSON.stringify(p, null, 2) : "";
+  const preview = el("div", {});
+  const jsonBox = el("textarea", {class: "mono", rows: 28, value: json, oninput: (e) => json = e.target.value});
+
+  // facts
+  const facts = p ? (p.facts || []) : [];
+  let newFact = "";
+  const factCard = el("div", {class: "card"},
+    el("h2", {}, `Confirmed facts (${facts.length})`),
+    el("div", {class: "hint"}, "Extra truths about you that aren't on your base resume. Claude can cite these. Answers to clarifying questions land here."),
+    facts.map((f, i) => el("div", {class: "fact"},
+      el("div", {class: "grow"}, f.text, f.context ? el("div", {class: "hint"}, `${f.context} · ${f.added || ""}`) : null),
+      el("button", {class: "x", title: "Delete fact", onclick: () => run("Saving…", async () => {
+        const np = clone(S.profile); np.facts.splice(i, 1);
+        const r = await api("/api/profile/save", {profile: np}); S.profile = r.profile; draw();
+      })}, "×"))),
+    el("div", {class: "row", style: "margin-top:10px"},
+      el("input", {type: "text", class: "grow", placeholder: "e.g. Used PyRIT and garak for automated red teaming on two projects in 2026",
+        oninput: (e) => newFact = e.target.value}),
+      el("button", {class: "btn", onclick: () => run("Saving…", async () => {
+        if (!newFact.trim()) return;
+        const np = clone(S.profile); (np.facts = np.facts || []).push({text: newFact.trim(), added: new Date().toISOString().slice(0, 10), context: "Added manually"});
+        const r = await api("/api/profile/save", {profile: np}); S.profile = r.profile; draw();
+      })}, "Add fact")));
+
+  m.append(
+    el("div", {class: "card"},
+      el("h2", {}, "Master profile"),
+      p ? el("div", {}, el("b", {}, p.name), ` · ${(p.experience || []).length} roles · ${(p.experience || []).reduce((n, e) => n + (e.bullets || []).length, 0)} bullets · ${(p.facts || []).length} facts`)
+        : el("div", {class: "alert warn"}, "No profile yet. Upload your resume below."),
+      el("div", {class: "hint", style: "margin-top:8px"},
+        "Tip: make this a superset. Add every bullet you might ever want, even ones that don't fit on one resume; tailoring picks from it."),
+      el("label", {}, "Rebuild from a resume file (PDF or DOCX)"),
+      dropZone("Drop your resume here or click to choose", (f) => run("Claude is transcribing your resume…", async () => {
+        const r = await api("/api/profile/extract", {file: await readFile(f)});
+        if (S.profile && S.profile.facts) r.profile.facts = S.profile.facts;  // keep confirmed facts
+        jsonBox.value = json = JSON.stringify(r.profile, null, 2);
+        toast("Transcribed. Review the JSON below, then click Save profile.");
+      }), ".pdf,.docx,.txt")),
+    factCard,
+    el("div", {class: "card"},
+      el("h2", {}, "Edit profile (JSON)"),
+      el("div", {class: "hint", style: "margin-bottom:8px"}, "Full control over every field. A backup of the previous version is kept in data/profile.backup.json."),
+      jsonBox,
+      el("div", {class: "row", style: "margin-top:10px"},
+        el("button", {class: "btn primary", onclick: () => run("Saving…", async () => {
+          let obj; try { obj = JSON.parse(json); } catch (e) { throw new Error("Invalid JSON: " + e.message); }
+          const r = await api("/api/profile/save", {profile: obj}); S.profile = r.profile; toast("Profile saved."); draw();
+        })}, "Save profile"),
+        el("button", {class: "btn", onclick: () => run("Rendering…", async () => {
+          let obj; try { obj = JSON.parse(json); } catch (e) { throw new Error("Invalid JSON: " + e.message); }
+          const r = await api("/api/profile/preview", {profile: obj});
+          preview.replaceChildren(el("div", {class: "hint", style: "margin:10px 0 6px"}, `${r.pages} page(s) as-is`),
+            el("iframe", {class: "pdf", src: r.url}));
+        })}, "Preview as PDF")),
+      preview));
+}
+
+// ---------- History ----------
+function viewHistory(m) {
+  m.append(el("div", {class: "card"}, el("h2", {}, "Past resumes"),
+    !S.jobs.length ? el("div", {class: "muted"}, "Nothing yet.") :
+    el("table", {}, el("tr", {}, el("th", {}, "Date"), el("th", {}, "Company"), el("th", {}, "Role"), el("th", {}, "Status"), el("th", {})),
+      S.jobs.map(j => el("tr", {},
+        el("td", {}, (j.created || "").replace("T", " ").slice(0, 16)),
+        el("td", {}, j.company), el("td", {}, j.role),
+        el("td", {}, j.saved_path ? el("span", {class: "chip strong", title: j.saved_path}, "saved") : el("span", {class: "chip"}, j.stage)),
+        el("td", {style: "white-space:nowrap;text-align:right"},
+          el("button", {class: "btn small", onclick: () => run("Loading…", async () => {
+            const r = await api("/api/job/load", {job_id: j.id}); S.job = r.job; S.W = r.job.compact ? clone(r.job.compact) : null;
+            S.view = "new"; draw(); })}, "Open"), " ",
+          el("button", {class: "btn small", onclick: () => { if (confirm("Delete this entry from history? (Saved PDFs in your output folder are not touched.)"))
+            run("Deleting…", async () => { const r = await api("/api/job/delete", {job_id: j.id}); S.jobs = r.jobs;
+              if (S.job && S.job.id === j.id) S.job = null; draw(); }); }}, "Delete")))))));
+}
+
+// ---------- Settings ----------
+function viewSettings(m) {
+  const s = clone(S.settings);
+  const models = ["claude-opus-5-5", "claude-sonnet-5-5"];
+  const folder = el("input", {type: "text", class: "grow", value: s.output_folder, oninput: (e) => s.output_folder = e.target.value});
+  m.append(el("div", {class: "card", style: "max-width:760px"},
+    el("h2", {}, "Settings"),
+    el("label", {}, "Claude API key ", el("span", {class: "hint"}, "(stored in data/settings.json on this PC; get one at console.anthropic.com)")),
+    el("input", {type: "password", placeholder: s.has_api_key ? s.api_key + "  (saved; type to replace)" : "sk-ant-…",
+      oninput: (e) => s.api_key = e.target.value, value: ""}),
+    el("label", {}, "Model"),
+    el("select", {onchange: (e) => { s.model = e.target.value; custom.style.display = e.target.value === "__custom" ? "" : "none"; }},
+      models.map(x => el("option", {value: x, selected: x === s.model ? true : null}, x + (x.includes("opus") ? " (best writing)" : " (faster, cheaper)"))),
+      el("option", {value: "__custom", selected: models.includes(s.model) ? null : true}, "Other model id…")),
+    (() => { window.custom = el("input", {type: "text", value: models.includes(s.model) ? "" : s.model, placeholder: "model id",
+      style: "margin-top:6px;" + (models.includes(s.model) ? "display:none" : ""), oninput: (e) => s.model = e.target.value}); return custom; })(),
+    el("label", {}, "Effort ", el("span", {class: "hint"}, "(how hard Claude thinks while tailoring; higher = better judgment, slower, more output tokens)")),
+    el("select", {onchange: (e) => s.effort = e.target.value},
+      ["low", "medium", "high", "xhigh", "max"].map(x => el("option", {value: x, selected: x === s.effort ? true : null},
+        x + (x === "high" ? " (recommended)" : "")))),
+    el("label", {}, "Output folder"),
+    el("div", {class: "row"}, folder,
+      el("button", {class: "btn", onclick: () => run("Waiting for folder selection…", async () => {
+        const r = await api("/api/pick-folder", {initial: s.output_folder}); if (r.path) { s.output_folder = r.path; folder.value = r.path; } })}, "Browse…")),
+    el("label", {}, "File name pattern ", el("span", {class: "hint"}, "{name} {company} {role} {date}")),
+    el("input", {type: "text", value: s.filename_pattern, oninput: (e) => s.filename_pattern = e.target.value}),
+    el("div", {class: "row"},
+      el("div", {class: "grow"}, el("label", {}, "Default page target"),
+        el("select", {onchange: (e) => s.max_pages = +e.target.value}, [1, 2, 3].map(n => el("option", {value: n, selected: n === s.max_pages ? true : null}, n)))),
+      el("div", {class: "grow"}, el("label", {}, "Font size (pt)"),
+        el("input", {type: "number", step: "0.5", min: "9", max: "12", value: s.font_size, oninput: (e) => s.font_size = +e.target.value})),
+      el("div", {class: "grow"}, el("label", {}, "Smallest auto-fit size"),
+        el("input", {type: "number", step: "0.5", min: "8.5", max: "12", value: s.min_font_size, oninput: (e) => s.min_font_size = +e.target.value})),
+      el("div", {class: "grow"}, el("label", {}, "Max questions"),
+        el("input", {type: "number", min: "0", max: "15", value: s.max_questions, oninput: (e) => s.max_questions = +e.target.value}))),
+    el("div", {class: "row", style: "margin-top:16px"},
+      el("button", {class: "btn primary", onclick: () => run("Saving…", async () => {
+        if (s.model === "__custom") throw new Error("Enter a model id.");
+        const r = await api("/api/settings", s); S.settings = r.settings; toast("Settings saved."); draw(); })}, "Save settings"))));
+}
+
+refresh().then(draw).catch(e => { document.body.append(el("pre", {}, "Could not reach the app: " + e.message)); });
+</script>
+</body>
+</html>

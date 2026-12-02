@@ -1,0 +1,9 @@
+# Personal data: API key, profile, job history
+data/
+# Your resume (delete this line if the repo is private and you want it backed up)
+seed/profile.json
+# Local environment and caches
+.venv/
+__pycache__/
+*.pyc
+fonts/
